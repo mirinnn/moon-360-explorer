@@ -82,10 +82,10 @@
     const camera =
       document.getElementById("camera");
 
-    const scene =
-      document.querySelector("a-scene");
+    // เปิดให้กดปุ่มได้ทันที
+button.disabled = false;
 
-    let sensorWorking = false;
+let sensorWorking = false;
 
     // ตรวจสอบว่าโทรศัพท์ส่งข้อมูลการหมุนมาหรือไม่
     window.addEventListener("deviceorientation", (event) => {
@@ -104,11 +104,7 @@
     });
 
     // เปิดปุ่มเมื่อ A-Frame โหลดเสร็จ
-    scene.addEventListener("loaded", () => {
-      button.disabled = false;
-    });
-
-    button.disabled = true;
+  
 
     button.addEventListener("click", async () => {
 
