@@ -1,31 +1,40 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
   <title>Moon 360° Explorer</title>
 
-  </a-scene>
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
 
-  <script src="app.js"></script>
   <style>
     body {
       margin: 0;
       overflow: hidden;
+      background: #000;
     }
 
     #permissionButton {
-      position: absolute;
-      z-index: 10;
+      position: fixed;
+      z-index: 1000;
       top: 20px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 12px 20px;
+      padding: 14px 20px;
       font-size: 16px;
-      background: white;
       border: none;
       border-radius: 8px;
+      background: white;
+      color: black;
+    }
+
+    a-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
   </style>
 </head>
@@ -43,7 +52,10 @@
   >
 
     <a-assets>
-      <img id="panorama" src="images/space360.png">
+      <img
+        id="panorama"
+        src="images/space360.png"
+      >
     </a-assets>
 
     <a-sky
@@ -53,44 +65,95 @@
 
     <a-camera
       id="camera"
-      look-controls="magicWindowTrackingEnabled: true"
       position="0 0 0"
+      look-controls="
+        magicWindowTrackingEnabled: true;
+        touchEnabled: true;
+        mouseEnabled: true
+      "
     ></a-camera>
 
   </a-scene>
 
   <script>
-    const button = document.getElementById("permissionButton");
+    const button =
+      document.getElementById("permissionButton");
+
+    const camera =
+      document.getElementById("camera");
+
+    const scene =
+      document.querySelector("a-scene");
+
+    let sensorWorking = false;
+
+    // ตรวจสอบว่าโทรศัพท์ส่งข้อมูลการหมุนมาหรือไม่
+    window.addEventListener("deviceorientation", (event) => {
+
+      if (
+        event.alpha !== null ||
+        event.beta !== null ||
+        event.gamma !== null
+      ) {
+        sensorWorking = true;
+
+        button.textContent =
+          "เซนเซอร์ทำงานแล้ว — ลองหมุนโทรศัพท์";
+      }
+
+    });
+
+    // เปิดปุ่มเมื่อ A-Frame โหลดเสร็จ
+    scene.addEventListener("loaded", () => {
+      button.disabled = false;
+    });
+
+    button.disabled = true;
 
     button.addEventListener("click", async () => {
 
-      if (
-        typeof DeviceOrientationEvent !== "undefined" &&
-        typeof DeviceOrientationEvent.requestPermission === "function"
-      ) {
-        try {
+      button.textContent = "กำลังเปิดเซนเซอร์...";
+
+      try {
+
+        // ขออนุญาตบน iPhone และ iPad
+        if (
+          typeof DeviceOrientationEvent !== "undefined" &&
+          typeof DeviceOrientationEvent.requestPermission === "function"
+        ) {
+
           const permission =
             await DeviceOrientationEvent.requestPermission();
 
           if (permission !== "granted") {
-            alert("กรุณาอนุญาตการใช้เซนเซอร์");
+            button.textContent = "ไม่ได้รับอนุญาตเซนเซอร์";
             return;
           }
-        } catch (error) {
-          alert("ไม่สามารถเปิดเซนเซอร์ได้");
-          return;
+
         }
+
+        // เปิดระบบควบคุมกล้องใหม่หลังได้รับอนุญาต
+        camera.removeAttribute("look-controls");
+
+        camera.setAttribute(
+          "look-controls",
+          "magicWindowTrackingEnabled: true; touchEnabled: true; mouseEnabled: true"
+        );
+
+        button.textContent =
+          "เปิดแล้ว — ลองหมุนโทรศัพท์";
+
+      } catch (error) {
+
+        button.textContent = "เปิดเซนเซอร์ไม่สำเร็จ";
+
+        console.error(error);
+
+        alert(
+          "ไม่สามารถเปิดเซนเซอร์ได้ กรุณาตรวจสอบการอนุญาต"
+        );
+
       }
-
-      button.style.display = "none";
-
-      const camera = document.querySelector("#camera");
-
-      camera.setAttribute("look-controls", {
-        magicWindowTrackingEnabled: true,
-        touchEnabled: true,
-        mouseEnabled: true
-      });
 
     });
   </script>
