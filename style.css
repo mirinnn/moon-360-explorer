@@ -1,0 +1,30 @@
+/* ตั้งค่าหลัก */
+*{
+  box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #080914;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* หัวข้อเว็บไซต์ /
+h1 {
+    text-align: center;
+    padding: 15px;
+    margin: 0;
+    background-color: #15152b;
+    color: #d8c5ff;
+    font-size: 26px;
+}
+
+/ พื้นที่แสดงภาพ 360 องศา */
+#panorama {
+    width: 100%;
+    height: calc(100vh - 60px);
+    background-color: #080914;
+}
