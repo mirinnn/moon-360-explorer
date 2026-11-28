@@ -1,19 +1,33 @@
-const viewer = pannellum.viewer('panorama', {
-    type: 'equirectangular',
+const button = document.getElementById("permissionButton");
+const camera = document.getElementById("camera");
 
-    // รูปภาพที่ต้องการใช้
-    panorama: 'images/space360.png',
+button.addEventListener("click", async () => {
+  try {
+    // ขออนุญาตเซนเซอร์สำหรับ iPhone และ iPad
+    if (
+      typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function"
+    ) {
+      const permission =
+        await DeviceOrientationEvent.requestPermission();
 
-    autoLoad: true,
+      if (permission !== "granted") {
+        alert("กรุณาอนุญาตการใช้เซนเซอร์");
+        return;
+      }
+    }
 
-    // ให้ภาพหมุนเองอัตโนมัติ
-    autoRotate: -2,
-    autoRotateInactivityDelay: 0,
+    // เปิดการหมุนตามโทรศัพท์
+    camera.setAttribute(
+      "look-controls",
+      "magicWindowTrackingEnabled: true; touchEnabled: true; mouseEnabled: true"
+    );
 
-    pitch: 0,
-    yaw: 0,
-    hfov: 100,
+    button.textContent = "เปิดการหมุนแล้ว";
+    button.style.display = "none";
 
-    showControls: false,
-    mouseZoom: false
+  } catch (error) {
+    alert("ไม่สามารถเปิดเซนเซอร์ได้");
+    console.error(error);
+  }
 });
