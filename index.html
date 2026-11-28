@@ -1,23 +1,98 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>space 360 Panorama</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moon 360° Explorer</title>
 
-    <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css">
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
 
-    <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+
+    #permissionButton {
+      position: absolute;
+      z-index: 10;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 20px;
+      font-size: 16px;
+      background: white;
+      border: none;
+      border-radius: 8px;
+    }
+  </style>
 </head>
+
 <body>
 
-    <h1>Moon 360° Explorer</h1>
+  <button id="permissionButton">
+    เปิดการหมุนตามโทรศัพท์
+  </button>
 
-    <div id="panorama"></div>
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
 
-    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
-    <script src="app.js"></script>
+    <a-assets>
+      <img id="panorama" src="images/space360.png">
+    </a-assets>
+
+    <a-sky
+      src="#panorama"
+      rotation="0 -90 0"
+    ></a-sky>
+
+    <a-camera
+      id="camera"
+      look-controls="magicWindowTrackingEnabled: true"
+      position="0 0 0"
+    ></a-camera>
+
+  </a-scene>
+
+  <script>
+    const button = document.getElementById("permissionButton");
+
+    button.addEventListener("click", async () => {
+
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        try {
+          const permission =
+            await DeviceOrientationEvent.requestPermission();
+
+          if (permission !== "granted") {
+            alert("กรุณาอนุญาตการใช้เซนเซอร์");
+            return;
+          }
+        } catch (error) {
+          alert("ไม่สามารถเปิดเซนเซอร์ได้");
+          return;
+        }
+      }
+
+      button.style.display = "none";
+
+      const camera = document.querySelector("#camera");
+
+      camera.setAttribute("look-controls", {
+        magicWindowTrackingEnabled: true,
+        touchEnabled: true,
+        mouseEnabled: true
+      });
+
+    });
+  </script>
 
 </body>
 </html>
